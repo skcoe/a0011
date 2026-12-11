@@ -1,12 +1,39 @@
-import { Component, signal } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+import { Component, DOCUMENT, inject, signal } from '@angular/core';
+import { PROFILE } from './profile.data';
 
 @Component({
-  imports: [RouterOutlet],
   selector: 'app-root',
-  styleUrl: './app.css',
   templateUrl: './app.html',
+  styleUrl: './app.css',
 })
 export class App {
-  protected readonly title = signal('a0011');
+  private readonly document = inject(DOCUMENT);
+
+  protected readonly profile = PROFILE;
+  protected readonly year = new Date().getFullYear();
+  protected readonly isDark = signal(true);
+  protected readonly copiedId = signal<string | null>(null);
+
+  protected toggleTheme(): void {
+    const next = !this.isDark();
+    this.isDark.set(next);
+    this.document.documentElement.setAttribute('data-theme', next ? 'dark' : 'light');
+  }
+
+  protected async copyContact(event: Event, id: string, value: string): Promise<void> {
+    event.preventDefault();
+    event.stopPropagation();
+
+    try {
+      await navigator.clipboard.writeText(value);
+      this.copiedId.set(id);
+      setTimeout(() => {
+        if (this.copiedId() === id) {
+          this.copiedId.set(null);
+        }
+      }, 1800);
+    } catch {
+      // Clipboard API unavailable in restricted contexts
+    }
+  }
 }
