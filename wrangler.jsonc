@@ -1,0 +1,8 @@
+{
+  "name": "a0011",
+  "compatibility_date": "2026-12-11",
+  "assets": {
+    "directory": "./dist/a0011/browser",
+    "not_found_handling": "single-page-application"
+  }
+}
